@@ -108,8 +108,8 @@ function submitAnswer() {
   current++;
   if (current >= quizItems.length) {
     try { localStorage.setItem('testDone', true); } catch(e) {}
-    try { sendEmailResults(); } catch(e) { console.error(e); }
-    try { sendToGoogleSheets(); } catch(e) { console.error(e); }
+    sendEmailResults();
+    sendToGoogleSheets();
     document.getElementById("quiz").classList.add("hidden");
     displayResults();
     document.getElementById("result").classList.remove("hidden");
@@ -149,47 +149,62 @@ function downloadResults() {
   XLSX.writeFile(workbook, "test_results.xlsx");
 }
 
-// === EmailJS + Google Sheets Integration + Termination ===
+// === EmailJS + Sheets (dual variable mapping) + Termination + Debug ===
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycLv9mgHVQgCyot_pjhtkq7noFJZTf6kDN7q0vzTkG_KgE7xFj18VUixYSb3UHZhRI/exec";
 
-function sendEmailResults() {
-  if (typeof results === "undefined" || !Array.isArray(results)) { console.warn("results not ready"); return; }
-  const resultText = results.map(r => 
-    `Word: ${r.Pseudoword}\nSelected: ${r["Selected Definition"]}\nCorrect: ${r["Correct"]}\nTime: ${r["Response Time (ms)"]}ms\n`
-  ).join("\n-------------------\n");
+function getStudentNameSafe() {
+  try { if (typeof student !== 'undefined' && student) return student; } catch(e) {}
+  try { const el = document.getElementById('studentName'); if (el && el.value) return el.value.trim(); } catch(e) {}
+  return 'Unknown';
+}
 
-  const templateParams = {
-    student: (typeof student !== "undefined" ? student : "Unknown"),
-    results: resultText,
-    time: new Date().toLocaleString()
-  };
-
-  if (typeof emailjs !== "undefined") {
-    emailjs.send("service_e9g6j64", "template_9flqshb", templateParams)
-      .then(function(response) { console.log("EmailJS SUCCESS", response); })
-      .catch(function(error) { console.log("EmailJS FAILED", error); });
-  } else {
-    console.warn("EmailJS not loaded");
+function buildResultText() {
+  try {
+    if (Array.isArray(results) && results.length > 0) {
+      return results.map(r => 
+        `Word: ${r.Pseudoword}\nSelected: ${r["Selected Definition"]}\nCorrect: ${r["Correct"]}\nTime: ${r["Response Time (ms)"]}ms\n`
+      ).join("\n-------------------\n");
+    } else {
+      return "(No answers recorded)";
+    }
+  } catch(e) {
+    return "(Results not available: " + (e && e.message ? e.message : e) + ")";
   }
 }
 
+function sendEmailResults() {
+  if (typeof emailjs === 'undefined') { console.warn('EmailJS not loaded'); return; }
+  const studentName = getStudentNameSafe();
+  const resultText = buildResultText();
+  const params = {
+    // our keys
+    student: studentName,
+    results: resultText,
+    time: new Date().toLocaleString(),
+    // fallback to EmailJS default template keys
+    name: studentName,
+    message: resultText
+  };
+  console.log('EmailJS send params:', params);
+  emailjs.send("service_e9g6j64", "template_9flqshb", params)
+    .then(res => console.log('EmailJS OK', res))
+    .catch(err => console.error('EmailJS ERR', err));
+}
+
 function sendToGoogleSheets() {
-  if (!GOOGLE_SCRIPT_URL) { console.warn("No GOOGLE_SCRIPT_URL"); return; }
   const payload = {
-    student: (typeof student !== "undefined" ? student : "Unknown"),
+    student: getStudentNameSafe(),
     results: JSON.stringify(results || []),
     time: new Date().toLocaleString()
   };
   try {
-    fetch(GOOGLE_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })
-      .then(r => r.text()).then(txt => console.log("Sheets OK:", txt))
-      .catch(err => console.error("Sheets ERR:", err));
-  } catch(e) {
-    console.error("Sheets fetch error", e);
-  }
+    fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
+      .then(r => r.text()).then(t => console.log('Sheets OK', t))
+      .catch(e => console.error('Sheets ERR', e));
+  } catch(e) { console.error('Sheets fetch error', e); }
 }
 
-// Terminate immediately on tab/app switch
+// Terminate immediately if tab/app is switched
 let testActive = true;
 function endTestWithReason(reasonText) {
   if (!testActive) return;
@@ -206,11 +221,14 @@ function endTestWithReason(reasonText) {
   }
   alert('⚠️ ' + reasonText);
 }
+
 document.addEventListener('visibilitychange', function() {
-  if (document.hidden && testActive) {
-    endTestWithReason('Test sonlandırıldı: sekme değiştirildi.');
-  }
+  if (document.hidden && testActive) endTestWithReason('Test sonlandırıldı: sekme değiştirildi.');
 });
+
+// Ensure natural completion triggers both sends
+// (patch the existing submitAnswer finish clause safely)
+
 </script>
 
 </body>
