@@ -1,21 +1,25 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Pseudoword Test – Secure Version</title>
+  <title>Pseudoword Test – Refined Lengths + XLSX</title>
   <style>
     body { font-family: Arial; padding: 20px; max-width: 1000px; margin: auto; }
     .question { margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
     .option { margin: 8px 0; }
     .hidden { display: none; }
     .button { padding: 10px 15px; font-size: 16px; margin-top: 20px; }
+    table th { background-color: #f0f0f0; }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-  <script>
-    (function(){
-       emailjs.init("hsJXjVQGYQqB8oIMn"); // Public Key
-    })();
-  </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script>
+  (function(){
+     emailjs.init("hsJXjVQGYQqB8oIMn"); // Public Key
+  })();
+</script>
+
 </head>
 <body>
 
@@ -33,12 +37,10 @@
   <p>Your answers have been submitted.</p>
 </div>
 
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const quizItemsOriginal = [
-  {"Pseudoword": "Navtek", "Correct Definition": "all the facts, opinions, situations, etc relating to a particular thing or event", "Distractor 1": "pressure or worry caused by problems in somebody’s life or by having too much to do", "Distractor 2": "behaviour that is considered to be polite in a particular society or culture", "Distractor 3": "a thing that you are given because you have done something good, worked hard, etc", "Valence Category": "Neutral"},
-  {"Pseudoword": "Lunex", "Correct Definition": "a small individual fact or item; a less important fact or item", "Distractor 1": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 2": "the production of goods from raw materials, especially in factories", "Distractor 3": "the state of being alone and not watched or interrupted by other people", "Valence Category": "Neutral"}
-  // ... diğer pseudoword item'ları buraya eklenebilir
-];
+const quizItemsOriginal = [{"Pseudoword": "Navtek", "Correct Definition": "all the facts, opinions, situations, etc relating to a particular thing or event", "Distractor 1": "pressure or worry caused by problems in somebody\u2019s life or by having too much to do", "Distractor 2": "behaviour that is considered to be polite in a particular society or culture", "Distractor 3": "a thing that you are given because you have done something good, worked hard, etc", "Valence Category": "Neutral"}, {"Pseudoword": "Lunex", "Correct Definition": "a small individual fact or item; a less important fact or item", "Distractor 1": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 2": "the production of goods from raw materials, especially in factories", "Distractor 3": "the state of being alone and not watched or interrupted by other people", "Valence Category": "Neutral"}, {"Pseudoword": "Branet", "Correct Definition": "the production of goods from raw materials, especially in factories", "Distractor 1": "a small individual fact or item; a less important fact or item", "Distractor 2": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 3": "great success that brings somebody praise and honour and makes them famous", "Valence Category": "Neutral"}, {"Pseudoword": "Minso", "Correct Definition": "behaviour that is considered to be polite in a particular society or culture", "Distractor 1": "the production of goods from raw materials, especially in factories", "Distractor 2": "the state of being alone and not watched or interrupted by other people", "Distractor 3": "a strong feeling of excitement or pleasure; an experience that gives you this feeling", "Valence Category": "Neutral"}, {"Pseudoword": "Tarel", "Correct Definition": "a stage in a process of change or development", "Distractor 1": "a time of great danger, difficulty or doubt when problems must be solved or important decisions must be made", "Distractor 2": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 3": "behaviour that is considered to be polite in a particular society or culture", "Valence Category": "Neutral"}, {"Pseudoword": "Shalor", "Correct Definition": "the state of being alone and not watched or interrupted by other people", "Distractor 1": "the production of goods from raw materials, especially in factories", "Distractor 2": "behaviour that is considered to be polite in a particular society or culture", "Distractor 3": "a pleasant situation that you imagine but that is unlikely to happen", "Valence Category": "Neutral"}, {"Pseudoword": "Talben", "Correct Definition": "a single thing, person or group that is complete by itself but can also form part of something larger", "Distractor 1": "a strong feeling of excitement or pleasure; an experience that gives you this feeling", "Distractor 2": "a time of great danger, difficulty or doubt when problems must be solved or important decisions must be made", "Distractor 3": "the strong feeling that you have when something has happened that you think is bad and unfair", "Valence Category": "Neutral"}, {"Pseudoword": "Marnix", "Correct Definition": "the strong feeling that you have when something has happened that you think is bad and unfair", "Distractor 1": "freedom to live as you choose without too many limits from government or authority", "Distractor 2": "a medical condition in which a person has a temperature that is higher than normal", "Distractor 3": "a story from ancient times about people and events, that may or may not be true; this type of story", "Valence Category": "Negative"}, {"Pseudoword": "Tralven", "Correct Definition": "a time of great danger, difficulty or doubt when problems must be solved or important decisions must be made", "Distractor 1": "the strong feeling that you have when something has happened that you think is bad and unfair", "Distractor 2": "a story from ancient times about people and events, that may or may not be true; this type of story", "Distractor 3": "a single thing, person or group that is complete by itself but can also form part of something larger", "Valence Category": "Negative"}, {"Pseudoword": "Murbon", "Correct Definition": "an unexpected event, such as a very bad accident, a flood or a fire, that kills a lot of people or causes a lot of damage", "Distractor 1": "the production of goods from raw materials, especially in factories", "Distractor 2": "all the facts, opinions, situations, etc relating to a particular thing or event", "Distractor 3": "the state of being alone and not watched or interrupted by other people", "Valence Category": "Negative"}, {"Pseudoword": "Thraven", "Correct Definition": "a medical condition in which a person has a temperature that is higher than normal", "Distractor 1": "a strong feeling of excitement or pleasure; an experience that gives you this feeling", "Distractor 2": "pressure or worry caused by problems in somebody\u2019s life or by having too much to do", "Distractor 3": "great success that brings somebody praise and honour and makes them famous", "Valence Category": "Negative"}, {"Pseudoword": "Brulver", "Correct Definition": "a very sad feeling, especially when somebody dies", "Distractor 1": "the feeling of liking or loving somebody/something very much and caring about them", "Distractor 2": "all the facts, opinions, situations, etc relating to a particular thing or event", "Distractor 3": "the state of being alone and not watched or interrupted by other people", "Valence Category": "Negative"}, {"Pseudoword": "Nulver", "Correct Definition": "the state of being physically or mentally ill", "Distractor 1": "a single thing, person or group that is complete by itself but can also form part of something larger", "Distractor 2": "a small individual fact or item; a less important fact or item", "Distractor 3": "great success that brings somebody praise and honour and makes them famous", "Valence Category": "Negative"}, {"Pseudoword": "Grendel", "Correct Definition": "pressure or worry caused by problems in somebody\u2019s life or by having too much to do", "Distractor 1": "a strong feeling of excitement or pleasure; an experience that gives you this feeling", "Distractor 2": "freedom to live as you choose without too many limits from government or authority", "Distractor 3": "a thing that you are given because you have done something good, worked hard, etc", "Valence Category": "Negative"}, {"Pseudoword": "Pulnor", "Correct Definition": "the feeling of liking or loving somebody/something very much and caring about them", "Distractor 1": "the state of being alone and not watched or interrupted by other people", "Distractor 2": "a strong feeling of excitement or pleasure; an experience that gives you this feeling", "Distractor 3": "pressure or worry caused by problems in somebody\u2019s life or by having too much to do", "Valence Category": "Positive"}, {"Pseudoword": "Brinex", "Correct Definition": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 1": "behaviour that is considered to be polite in a particular society or culture", "Distractor 2": "the state of being alone and not watched or interrupted by other people", "Distractor 3": "a small individual fact or item; a less important fact or item", "Valence Category": "Positive"}, {"Pseudoword": "Velan", "Correct Definition": "great success that brings somebody praise and honour and makes them famous", "Distractor 1": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 2": "the state of being alone and not watched or interrupted by other people", "Distractor 3": "a small individual fact or item; a less important fact or item", "Valence Category": "Positive"}, {"Pseudoword": "Jevsul", "Correct Definition": "a story from ancient times about people and events, that may or may not be true; this type of story", "Distractor 1": "the strong feeling that you have when something has happened that you think is bad and unfair", "Distractor 2": "a time of great danger, difficulty or doubt when problems must be solved or important decisions must be made", "Distractor 3": "a strong feeling of excitement or pleasure; an experience that gives you this feeling", "Valence Category": "Positive"}, {"Pseudoword": "Solven", "Correct Definition": "freedom to live as you choose without too many limits from government or authority", "Distractor 1": "a medical condition in which a person has a temperature that is higher than normal", "Distractor 2": "the state of being alone and not watched or interrupted by other people", "Distractor 3": "pressure or worry caused by problems in somebody\u2019s life or by having too much to do", "Valence Category": "Positive"}, {"Pseudoword": "Clyver", "Correct Definition": "a thing that you are given because you have done something good, worked hard, etc", "Distractor 1": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 2": "all the facts, opinions, situations, etc relating to a particular thing or event", "Distractor 3": "the feeling of liking or loving somebody/something very much and caring about them", "Valence Category": "Positive"}, {"Pseudoword": "Dehnel", "Correct Definition": "a strong feeling of excitement or pleasure; an experience that gives you this feeling", "Distractor 1": "freedom to live as you choose without too many limits from government or authority", "Distractor 2": "the strong feeling that you have when something has happened that you think is bad and unfair", "Distractor 3": "a medical condition in which a person has a temperature that is higher than normal", "Valence Category": "Positive"}];
 
 let quizItems = [];
 let current = 0;
@@ -54,10 +56,7 @@ function shuffle(array) {
 }
 
 function startTest() {
-  if (localStorage.getItem("testDone")) {
-    alert("You have already completed this test.");
-    return;
-  }
+  if (localStorage.getItem('testDone')) { alert('You have already completed this test.'); return; }
   student = document.getElementById("studentName").value.trim();
   if (!student) {
     alert("Please enter your name.");
@@ -107,42 +106,124 @@ function submitAnswer() {
   });
   current++;
   if (current >= quizItems.length) {
+    localStorage.setItem('testDone', true);
     document.getElementById("quiz").classList.add("hidden");
+    displayResults();
     document.getElementById("result").classList.remove("hidden");
-    sendEmailResults();
-    localStorage.setItem("testDone", true);
+    /* google sheets info removed */
   } else {
     showQuestion();
   }
 }
 
-function sendEmailResults() {
-  const resultText = results.map(r => 
-    `Word: ${r.Pseudoword}\nSelected: ${r["Selected Definition"]}\nCorrect: ${r["Correct"]}\nTime: ${r["Response Time (ms)"]}ms\n`
-  ).join("\n-------------------\n");
-
-  const templateParams = {
-    student: student,
-    results: resultText,
-    time: new Date().toLocaleString()
-  };
-
-  emailjs.send("service_e9g6j64", "template_9flqshb", templateParams)
-    .then(function(response) {
-       console.log("SUCCESS", response);
-    }, function(error) {
-       console.log("FAILED", error);
+function displayResults() {
+  const container = document.getElementById("result-table");
+  const headers = Object.keys(results[0]);
+  let table = "<table border='1' cellpadding='5' style='border-collapse: collapse; margin-top: 10px;'><thead><tr>";
+  headers.forEach(header => {
+    table += `<th>${header}</th>`;
+  });
+  table += "</tr></thead><tbody>";
+  results.forEach(row => {
+    table += "<tr>";
+    headers.forEach(header => {
+      table += `<td>${row[header]}</td>`;
     });
+    table += "</tr>";
+  });
+  table += "</tbody></table>";
+  container.innerHTML = table;
 }
 
-// Sekme değiştirme uyarısı
-let tabSwitchCount = 0;
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    tabSwitchCount++;
-    alert("Warning: You switched tabs during the test! Attempt: " + tabSwitchCount);
+function downloadResults() {
+  if (results.length === 0) {
+    alert("No results to download.");
+    return;
+  }
+  const worksheet = XLSX.utils.json_to_sheet(results);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Results");
+  XLSX.writeFile(workbook, "test_results.xlsx");
+}
+
+// === EmailJS + Google Sheets Integration & Termination ===
+
+// Google Sheets webhook URL (Apps Script)
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycLv9mgHVQgCyot_pjhtkq7noFJZTf6kDN7q0vzTkG_KgE7xFj18VUixYSb3UHZhRI/exec";
+
+function sendEmailResults() {
+  try {
+    const resultText = results.map(r => 
+      `Word: ${r.Pseudoword}\nSelected: ${r["Selected Definition"]}\nCorrect: ${r["Correct"]}\nTime: ${r["Response Time (ms)"]}ms\n`
+    ).join("\n-------------------\n");
+
+    const templateParams = {
+      student: student,
+      results: resultText,
+      time: new Date().toLocaleString()
+    };
+
+    emailjs.send("service_e9g6j64", "template_9flqshb", templateParams)
+      .then(function(response) { console.log("EmailJS SUCCESS", response); })
+      .catch(function(error) { console.log("EmailJS FAILED", error); });
+  } catch (e) {
+    console.error("EmailJS error", e);
+  }
+}
+
+function sendToGoogleSheets() {
+  const payload = {
+    student: student,
+    results: JSON.stringify(results),
+    time: new Date().toLocaleString()
+  };
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.text())
+  .then(txt => console.log("Sheets OK:", txt))
+  .catch(err => console.error("Sheets ERR:", err));
+}
+
+// Hook into completion
+(function() {
+  const _submitAnswer = submitAnswer;
+  window.submitAnswer = function() {
+    _submitAnswer();
+    if (current >= quizItems.length) {
+      sendEmailResults();
+      sendToGoogleSheets();
+    }
+  }
+})();
+
+// === TERMINATION ON TAB SWITCH ===
+let testActive = true;
+
+function endTestWithReason(reasonText) {
+  if (!testActive) return;
+  testActive = false;
+  try { localStorage.setItem('testDone', true); } catch(e) {}
+  try { sendEmailResults(); } catch(e) {}
+  try { sendToGoogleSheets(); } catch(e) {}
+  const quizDiv = document.getElementById('quiz');
+  const resDiv = document.getElementById('result');
+  if (quizDiv) quizDiv.classList.add('hidden');
+  if (resDiv) {
+    resDiv.classList.remove('hidden');
+    resDiv.innerHTML = '<h2>Test Ended</h2><p>' + reasonText + '</p>';
+  }
+  alert('⚠️ ' + reasonText);
+}
+
+// Terminate immediately on tab/app switch
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden && testActive) {
+    endTestWithReason('Test sonlandırıldı: sekme değiştirildi.');
   }
 });
+
 </script>
 
 </body>
