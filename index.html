@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pseudoword Test – Secure Version</title>
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 1000px; margin: auto; }
+    .question { margin-top: 20px; padding: 15px; border: 1px solid #ccc; border-radius: 8px; }
+    .option { margin: 8px 0; }
+    .hidden { display: none; }
+    .button { padding: 10px 15px; font-size: 16px; margin-top: 20px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  <script>
+    (function(){
+       emailjs.init("hsJXjVQGYQqB8oIMn"); // Public Key
+    })();
+  </script>
+</head>
+<body>
+
+<h1>Pseudoword Meaning Test</h1>
+<div id="intro">
+  <p>Please enter your name to start the test.</p>
+  <input type="text" id="studentName" placeholder="Your name" />
+  <button class="button" onclick="startTest()">Start Test</button>
+</div>
+
+<div id="quiz" class="hidden"></div>
+
+<div id="result" class="hidden">
+  <h2>Test Completed</h2>
+  <p>Your answers have been submitted.</p>
+</div>
+
+<script>
+const quizItemsOriginal = [
+  {"Pseudoword": "Navtek", "Correct Definition": "all the facts, opinions, situations, etc relating to a particular thing or event", "Distractor 1": "pressure or worry caused by problems in somebody’s life or by having too much to do", "Distractor 2": "behaviour that is considered to be polite in a particular society or culture", "Distractor 3": "a thing that you are given because you have done something good, worked hard, etc", "Valence Category": "Neutral"},
+  {"Pseudoword": "Lunex", "Correct Definition": "a small individual fact or item; a less important fact or item", "Distractor 1": "a pleasant situation that you imagine but that is unlikely to happen", "Distractor 2": "the production of goods from raw materials, especially in factories", "Distractor 3": "the state of being alone and not watched or interrupted by other people", "Valence Category": "Neutral"}
+  // ... diğer pseudoword item'ları buraya eklenebilir
+];
+
+let quizItems = [];
+let current = 0;
+let results = [];
+let startTime = 0;
+let student = "";
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+function startTest() {
+  if (localStorage.getItem("testDone")) {
+    alert("You have already completed this test.");
+    return;
+  }
+  student = document.getElementById("studentName").value.trim();
+  if (!student) {
+    alert("Please enter your name.");
+    return;
+  }
+  quizItems = [...quizItemsOriginal];
+  shuffle(quizItems);
+  current = 0;
+  results = [];
+
+  document.getElementById("intro").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  const item = quizItems[current];
+  const options = [item["Correct Definition"], item["Distractor 1"], item["Distractor 2"], item["Distractor 3"]];
+  shuffle(options);
+
+  let html = '<div class="question">';
+  html += `<h3>Word: <em>${item.Pseudoword}</em></h3>`;
+  options.forEach((opt) => {
+    html += `<div class="option"><label><input type="radio" name="opt" value="${opt}"> ${opt}</label></div>`;
+  });
+  html += '<button class="button" onclick="submitAnswer()">Submit</button></div>';
+  document.getElementById("quiz").innerHTML = html;
+  startTime = Date.now();
+}
+
+function submitAnswer() {
+  const selected = document.querySelector("input[name='opt']:checked");
+  if (!selected) {
+    alert("Please select an answer.");
+    return;
+  }
+  const time = Date.now() - startTime;
+  const item = quizItems[current];
+  results.push({
+    "Student": student,
+    "Pseudoword": item.Pseudoword,
+    "Selected Definition": selected.value,
+    "Correct Definition": item["Correct Definition"],
+    "Valence": item["Valence Category"],
+    "Correct": selected.value === item["Correct Definition"] ? "Yes" : "No",
+    "Response Time (ms)": time
+  });
+  current++;
+  if (current >= quizItems.length) {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+    sendEmailResults();
+    localStorage.setItem("testDone", true);
+  } else {
+    showQuestion();
+  }
+}
+
+function sendEmailResults() {
+  const resultText = results.map(r => 
+    `Word: ${r.Pseudoword}\nSelected: ${r["Selected Definition"]}\nCorrect: ${r["Correct"]}\nTime: ${r["Response Time (ms)"]}ms\n`
+  ).join("\n-------------------\n");
+
+  const templateParams = {
+    student: student,
+    results: resultText,
+    time: new Date().toLocaleString()
+  };
+
+  emailjs.send("service_e9g6j64", "template_9flqshb", templateParams)
+    .then(function(response) {
+       console.log("SUCCESS", response);
+    }, function(error) {
+       console.log("FAILED", error);
+    });
+}
+
+// Sekme değiştirme uyarısı
+let tabSwitchCount = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    tabSwitchCount++;
+    alert("Warning: You switched tabs during the test! Attempt: " + tabSwitchCount);
+  }
+});
+</script>
+
+</body>
+</html>
