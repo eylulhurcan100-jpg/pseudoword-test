@@ -13,6 +13,7 @@
     table th { background-color: #f0f0f0; }
   </style>
 
+<!-- EmailJS -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <script>
   (function(){
@@ -106,11 +107,13 @@ function submitAnswer() {
   });
   current++;
   if (current >= quizItems.length) {
-    localStorage.setItem('testDone', true);
+    try { localStorage.setItem('testDone', true); } catch(e) {}
+    try { sendEmailResults(); } catch(e) { console.error(e); }
+    try { sendToGoogleSheets(); } catch(e) { console.error(e); }
     document.getElementById("quiz").classList.add("hidden");
     displayResults();
     document.getElementById("result").classList.remove("hidden");
-    /* google sheets info removed */
+    document.getElementById("google-sheets-info").classList.remove("hidden");
   } else {
     showQuestion();
   }
@@ -146,61 +149,48 @@ function downloadResults() {
   XLSX.writeFile(workbook, "test_results.xlsx");
 }
 
-// === EmailJS + Google Sheets Integration & Termination ===
-
-// Google Sheets webhook URL (Apps Script)
+// === EmailJS + Google Sheets Integration + Termination ===
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycLv9mgHVQgCyot_pjhtkq7noFJZTf6kDN7q0vzTkG_KgE7xFj18VUixYSb3UHZhRI/exec";
 
 function sendEmailResults() {
-  try {
-    const resultText = results.map(r => 
-      `Word: ${r.Pseudoword}\nSelected: ${r["Selected Definition"]}\nCorrect: ${r["Correct"]}\nTime: ${r["Response Time (ms)"]}ms\n`
-    ).join("\n-------------------\n");
+  if (typeof results === "undefined" || !Array.isArray(results)) { console.warn("results not ready"); return; }
+  const resultText = results.map(r => 
+    `Word: ${r.Pseudoword}\nSelected: ${r["Selected Definition"]}\nCorrect: ${r["Correct"]}\nTime: ${r["Response Time (ms)"]}ms\n`
+  ).join("\n-------------------\n");
 
-    const templateParams = {
-      student: student,
-      results: resultText,
-      time: new Date().toLocaleString()
-    };
+  const templateParams = {
+    student: (typeof student !== "undefined" ? student : "Unknown"),
+    results: resultText,
+    time: new Date().toLocaleString()
+  };
 
+  if (typeof emailjs !== "undefined") {
     emailjs.send("service_e9g6j64", "template_9flqshb", templateParams)
       .then(function(response) { console.log("EmailJS SUCCESS", response); })
       .catch(function(error) { console.log("EmailJS FAILED", error); });
-  } catch (e) {
-    console.error("EmailJS error", e);
+  } else {
+    console.warn("EmailJS not loaded");
   }
 }
 
 function sendToGoogleSheets() {
+  if (!GOOGLE_SCRIPT_URL) { console.warn("No GOOGLE_SCRIPT_URL"); return; }
   const payload = {
-    student: student,
-    results: JSON.stringify(results),
+    student: (typeof student !== "undefined" ? student : "Unknown"),
+    results: JSON.stringify(results || []),
     time: new Date().toLocaleString()
   };
-  fetch(GOOGLE_SCRIPT_URL, {
-    method: "POST",
-    body: JSON.stringify(payload)
-  })
-  .then(r => r.text())
-  .then(txt => console.log("Sheets OK:", txt))
-  .catch(err => console.error("Sheets ERR:", err));
+  try {
+    fetch(GOOGLE_SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) })
+      .then(r => r.text()).then(txt => console.log("Sheets OK:", txt))
+      .catch(err => console.error("Sheets ERR:", err));
+  } catch(e) {
+    console.error("Sheets fetch error", e);
+  }
 }
 
-// Hook into completion
-(function() {
-  const _submitAnswer = submitAnswer;
-  window.submitAnswer = function() {
-    _submitAnswer();
-    if (current >= quizItems.length) {
-      sendEmailResults();
-      sendToGoogleSheets();
-    }
-  }
-})();
-
-// === TERMINATION ON TAB SWITCH ===
+// Terminate immediately on tab/app switch
 let testActive = true;
-
 function endTestWithReason(reasonText) {
   if (!testActive) return;
   testActive = false;
@@ -216,14 +206,11 @@ function endTestWithReason(reasonText) {
   }
   alert('⚠️ ' + reasonText);
 }
-
-// Terminate immediately on tab/app switch
 document.addEventListener('visibilitychange', function() {
   if (document.hidden && testActive) {
     endTestWithReason('Test sonlandırıldı: sekme değiştirildi.');
   }
 });
-
 </script>
 
 </body>
